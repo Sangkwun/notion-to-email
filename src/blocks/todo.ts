@@ -76,6 +76,7 @@ export function renderTodo(
             verticalAlign: "middle",
           },
           src: `${baseUrl}/images/${isChecked ? "check.png" : "checkbox-square.png"}`,
+          alt: isChecked ? "☑" : "☐",
         }),
       ),
     ),

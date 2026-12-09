@@ -35,6 +35,18 @@ export interface RenderOptions {
   /** Footer HTML string, or false to disable */
   footer?: string | false
 
+  /**
+   * Language of the email (`<html lang>`). By default it is read from the page text:
+   * "ko" for Korean, "ja" for Japanese, none otherwise. Pass false to leave it out.
+   */
+  lang?: string | false
+
+  /**
+   * Text inboxes show next to the subject. By default the first line of the page body.
+   * Pass false to leave it out.
+   */
+  preheader?: string | false
+
   /** How to handle unsupported block types */
   onUnsupportedBlock?: "hide" | "placeholder" | ((blockType: string) => string)
 

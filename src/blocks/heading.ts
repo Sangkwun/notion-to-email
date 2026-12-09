@@ -6,7 +6,7 @@ import type {
 } from "@notionhq/client/build/src/api-endpoints"
 import type { Heading4BlockObjectResponse } from "../types/heading4"
 import { el, section, row, column, a, img } from "../html"
-import { Color, isBackgroundColor, ColorMap, CalloutBackgroundColorMap, TEXT_STYLES, DEFAULT_ASSET_BASE_URL } from "../constants"
+import { Color, isBackgroundColor, ColorMap, CalloutBackgroundColorMap, TEXT_STYLES, DEFAULT_ASSET_BASE_URL, FONT_FAMILY } from "../constants"
 import { renderRichTexts } from "../richtext"
 import type { StyleProps } from "../types/style"
 
@@ -19,6 +19,14 @@ const headingStyle: Record<HeadingType, StyleProps> = {
   heading_4: { marginLeft: "0", marginTop: "0.75em", marginBottom: "1px", lineHeight: "1em", maxWidth: "100%" },
 }
 
+// The page title is the <h1>, so Notion's heading levels start at <h2>.
+const headingTag: Record<HeadingType, string> = {
+  heading_1: "h2",
+  heading_2: "h3",
+  heading_3: "h4",
+  heading_4: "h5",
+}
+
 const headingTextStyle: Record<HeadingType, StyleProps> = {
   heading_1: TEXT_STYLES.H1!,
   heading_2: TEXT_STYLES.H2!,
@@ -27,8 +35,11 @@ const headingTextStyle: Record<HeadingType, StyleProps> = {
 }
 
 function buildTextStyle(blockType: HeadingType, color: Color): StyleProps {
+  // Color and font are set even when default: Outlook on Windows gives headings its own.
   const s: StyleProps = {
     ...headingTextStyle[blockType],
+    color: ColorMap.default,
+    fontFamily: FONT_FAMILY,
     margin: "0",
     padding: blockType === "heading_1" ? "0.1875em 0.125em 0em" : "0.1875em 0.125em",
   }
@@ -81,7 +92,7 @@ export function renderHeading(
 
   const textColor = color.includes("background") ? Color.Default : color
   const headingContent = el(
-    "div",
+    headingTag[headingType],
     { style: buildTextStyle(headingType, color) },
     renderRichTexts(richText, textColor),
   )

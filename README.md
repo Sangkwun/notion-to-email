@@ -100,6 +100,12 @@ await renderFromNotion({
 
     footer: '<p>Sent via My App</p>',  // HTML string, or false to disable
 
+    // <html lang>. Default: read from the page text ('ko' or 'ja'), none for Latin text
+    lang: 'en',                        // or false to leave it out
+
+    // Inbox preview text. Default: the first line of the page body
+    preheader: 'This week in short',   // or false to leave it out
+
     // 'hide' | 'placeholder' | ((blockType) => string)
     onUnsupportedBlock: 'placeholder',
 

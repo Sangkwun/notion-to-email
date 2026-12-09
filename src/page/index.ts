@@ -8,6 +8,7 @@ import { renderCoverWithIcon } from "./cover"
 import { renderPageTitle } from "./title"
 import { renderChildrenResults } from "../blocks/children"
 import { getTitleFromPage } from "../utils"
+import { pageLang, preheaderText } from "./meta"
 import type { RenderContext } from "../types/internal"
 import type { RenderOptions } from "../types/index"
 
@@ -19,6 +20,9 @@ export function renderPage(
 ): string {
   const { cover, icon } = page
   const title = getTitleFromPage(page)
+  const titleText = title.map((rt) => rt.plain_text).join("") || "Untitled"
+  const lang = options?.lang === false ? undefined : (options?.lang ?? pageLang(titleText, children.results))
+  const preheader = options?.preheader === false ? "" : (options?.preheader ?? preheaderText(children.results))
 
   const showNotionButton = options?.header?.showNotionButton !== false
   const notionButtonLabel = options?.header?.notionButtonLabel ?? options?.labels?.viewOnNotion ?? "View on Notion"
@@ -104,12 +108,13 @@ export function renderPage(
     "<!DOCTYPE html>",
     el(
       "html",
-      {},
+      { lang },
       el(
         "head",
         {},
         el("meta", { "http-equiv": "Content-Type", content: "text/html; charset=UTF-8" }),
         el("meta", { name: "viewport", content: "width=device-width, initial-scale=1.0" }),
+        el("title", {}, text(titleText)),
       ),
       el(
         "body",
@@ -120,15 +125,45 @@ export function renderPage(
             lineHeight: "1.5",
             fontFamily: FONT_FAMILY,
             boxSizing: "border-box",
-            lineBreak: "anywhere",
-            wordBreak: "break-all",
+            // Break lines between words. Korean words stay whole (keep-all); only a word
+            // longer than the line, such as a long URL, breaks inside.
+            wordBreak: lang?.startsWith("ko") ? "keep-all" : "normal",
+            // word-wrap for Outlook on Windows and older Apple Mail, which drop "anywhere"
+            wordWrap: "break-word",
+            overflowWrap: "anywhere",
             padding: "24px 16px",
             fontSize: "16px",
             color: DEFAULT_COLOR,
           },
         },
+        renderPreheader(preheader),
         bodyContent,
       ),
     ),
   ].join("")
+}
+
+// Fills the inbox preview after the preheader so it doesn't run on into the title and the
+// "View on Notion" label.
+const PREHEADER_FILLER = "&#847;&zwnj;&nbsp;".repeat(80)
+
+function renderPreheader(preheader: string): string {
+  if (!preheader) return ""
+  return el(
+    "div",
+    {
+      style: {
+        display: "none",
+        maxHeight: "0",
+        overflow: "hidden",
+        msoHide: "all",
+        fontSize: "1px",
+        lineHeight: "1px",
+        color: "#ffffff",
+        opacity: 0,
+      },
+    },
+    text(preheader),
+    PREHEADER_FILLER,
+  )
 }

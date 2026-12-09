@@ -34,8 +34,9 @@ export function frag(
 
 /** Convert camelCase to kebab-case: fontSize → font-size */
 function camelToKebab(str: string): string {
-  // Handle vendor prefixes: WebkitTransform → -webkit-transform
-  if (str.startsWith("Webkit") || str.startsWith("Moz") || str.startsWith("ms")) {
+  // Handle vendor prefixes: WebkitTransform → -webkit-transform. Outlook's own
+  // properties (msoHide → mso-hide) take no leading dash.
+  if (str.startsWith("Webkit") || str.startsWith("Moz") || /^ms[A-Z]/.test(str)) {
     str = str.charAt(0).toLowerCase() + str.slice(1)
     return "-" + str.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase())
   }
@@ -188,6 +189,8 @@ export function img(attrs: Attrs = {}): string {
   return el("img", {
     style: { display: "block" },
     ...attrs,
+    // Decorative unless the caller says what the image shows
+    ...(attrs.alt === undefined && { alt: "" }),
   })
 }
 
