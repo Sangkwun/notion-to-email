@@ -8,7 +8,9 @@ export function renderFile(
 ): string {
   const baseUrl = assetBaseUrl ?? DEFAULT_ASSET_BASE_URL
   const fileDownloadURL =
-    block.file.type === "file" ? block.file.file.url : block.file.external.url
+    block.file.type === "external" ? block.file.external?.url : block.file.file?.url
+  // Empty placeholder (nothing selected in Notion) or a type without a URL
+  if (!fileDownloadURL) return ""
 
   const expiryInfo =
     block.file.type === "file"

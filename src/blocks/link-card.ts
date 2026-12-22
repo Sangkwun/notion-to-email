@@ -127,7 +127,10 @@ export function renderMediaCard(
   iconName: string,
   ctx: RenderContext,
 ): string {
-  if (source.type === "file") {
+  // Empty placeholder (nothing selected in Notion) or a type without a URL
+  if (!(source.type === "external" ? source.external?.url : source.file?.url)) return ""
+
+  if (source.type !== "external") {
     const name = fileNameFromUrl(source.file.url)
     return renderLinkCard({
       href: notionBlockUrl(ctx, blockId),

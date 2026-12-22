@@ -8,12 +8,13 @@ export function renderImage(
   block: ImageBlockObjectResponse,
   ctx: RenderContext,
 ): string {
-  // Skip empty image placeholders (no image selected in Notion)
-  if (block.image.type === "external" && !block.image.external.url) return ""
-  if (block.image.type === "file" && !block.image.file?.url) return ""
+  // Skip images without a URL: empty placeholders (no image selected in Notion) and unknown types
+  const sourceUrl =
+    block.image.type === "external" ? block.image.external?.url : block.image.file?.url
+  if (!sourceUrl) return ""
 
   if (block.image.type === "external") {
-    if (block.image.external.url.includes(".svg")) {
+    if (sourceUrl.includes(".svg")) {
       return renderNotSupported(NotSupportedType.SVG_IMAGE, ctx)
     }
     return el(
@@ -21,7 +22,7 @@ export function renderImage(
       { style: { margin: "0.25em 0" } },
       el("div", { style: { lineHeight: 0 } },
         img({
-          src: block.image.external.url,
+          src: sourceUrl,
           alt: "image",
           width: "100%",
           height: "auto",
@@ -31,17 +32,19 @@ export function renderImage(
     )
   }
 
-  if (block.image.file?.url.includes(".svg")) {
+  if (sourceUrl.includes(".svg")) {
     return renderNotSupported(NotSupportedType.SVG_IMAGE, ctx)
   }
 
-  const imageUrl = ctx.resolveImageUrl(block.image.file.url, {
+  const imageUrl = ctx.resolveImageUrl(sourceUrl, {
     blockId: block.id,
     blockType: "image",
     pageId: ctx.page.id,
     isPublicPage: ctx.isPublicPage,
     usage: "image",
   })
+  // The resolver answers "" for a URL it can't read
+  if (!imageUrl) return ""
 
   return el(
     "div",

@@ -32,7 +32,7 @@ export function renderVideo(
   ctx: RenderContext,
 ): string {
   const videoId =
-    block.video.type === "external" ? youtubeVideoId(block.video.external.url) : null
+    block.video.type === "external" ? youtubeVideoId(block.video.external?.url ?? "") : null
 
   if (block.video.type === "external" && videoId) {
     return el(
