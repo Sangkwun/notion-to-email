@@ -8,11 +8,10 @@ import type { StyleProps } from "../types/style"
 
 function buildCalloutBlockStyle(color: Color): StyleProps {
   const s: StyleProps = {
+    // No width: a div fills its parent, and width: 100% plus padding runs past a phone screen
     margin: "0.25em 0",
-    width: "100%",
     padding: "1em",
     borderRadius: "0.625em",
-    maxWidth: "100%",
   }
   if (color !== "default") {
     if (color.includes("background")) {

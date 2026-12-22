@@ -8,9 +8,8 @@ const CODE_BLOCK_STYLE: StyleProps = {
   background: "rgb(247, 246, 243)",
   borderRadius: "0.625em",
   padding: "1.5em 1em",
+  // No width: a div fills its parent, and width: 100% plus padding runs past a phone screen
   margin: "0.25em 0",
-  width: "100%",
-  maxWidth: "100%",
   fontFamily: MONOSPACE_FONT,
   fontSize: "85%",
   whiteSpace: "pre-wrap",
