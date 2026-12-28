@@ -74,10 +74,11 @@ npx notion-to-email https://notion.so/My-Page-abc123
 ### Claude Code skill
 
 ```bash
-claude plugin add https://github.com/Sangkwun/notion-to-email
+claude plugin marketplace add Sangkwun/notion-to-email
+claude plugin install notion-to-email@notion-to-email
 
 # Then in Claude Code:
-/notion-to-email <page-id>
+/notion-to-email:notion-to-email <page-id>
 ```
 
 ## Options

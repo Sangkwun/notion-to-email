@@ -1,0 +1,15 @@
+{
+  "name": "notion-to-email",
+  "description": "Convert Notion pages to email-compatible HTML",
+  "owner": {
+    "name": "Sangkwun",
+    "url": "https://github.com/Sangkwun"
+  },
+  "plugins": [
+    {
+      "name": "notion-to-email",
+      "description": "Convert Notion pages to email-compatible HTML",
+      "source": "./"
+    }
+  ]
+}
