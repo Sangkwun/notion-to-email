@@ -52,6 +52,7 @@ result.html   // Full HTML email document
 result.title  // Page title
 result.icon   // Page icon (emoji or URL)
 result.url    // Notion page URL
+result.isPublicPage // Whether the page is published to the web
 ```
 
 ### CLI
@@ -88,10 +89,10 @@ await renderFromNotion({
   pageId: 'your-page-id',
   token: 'your-token',
   options: {
-    // Proxy private page images through your own CDN
+    // Choose the URL of each uploaded image, here a copy in your own storage (see Images below)
     resolveImageUrl: (url, context) => {
       // context: { blockId, blockType, pageId, isPublicPage, usage }
-      return `https://your-cdn.com/proxy?url=${encodeURIComponent(url)}`
+      return copies[`${context.blockId}:${context.usage}`] ?? url
     },
 
     header: {
@@ -120,6 +121,12 @@ await renderFromNotion({
 })
 ```
 
+### Images
+
+On a page that is published to the web, uploaded images use Notion's public image URLs, which carry no expiry.
+
+On any other page, Notion's URLs for uploaded images stop working after an hour, so an email opened later shows broken images. Publish the page, or copy the images to your own storage before rendering and return the URLs of the copies from `resolveImageUrl`. It replaces the default on published pages too, so it has to know every uploaded image. Images from other sites keep their own URL.
+
 ### Pre-fetched data
 
 When you need control over the fetch process — for example, to upload images to your own storage before rendering:
@@ -144,7 +151,7 @@ const html = renderNotionEmail(page, children, extraData, options)
 | Callout | ✅ |
 | Divider | ✅ |
 | Code | ✅ |
-| Equation | ✅ |
+| Equation | ✅ as LaTeX source |
 | Image | ✅ |
 | Video | ✅ YouTube (watch, youtu.be, Shorts) as a thumbnail; other videos as a link card |
 | Embed / PDF / Audio / Link preview | ✅ as a link card |
@@ -153,14 +160,14 @@ const html = renderNotionEmail(page, children, extraData, options)
 | Table | ✅ |
 | Column List | ✅ |
 | Child Page | ✅ |
-| Child Database | ✅ |
+| Child Database | ✅ as a link |
 | Synced Block | ✅ |
 | Link to Page | ✅ |
 | Table of Contents | ✅ |
 | Tabs | ✅ each tab's label and content |
 | AI meeting notes | ✅ summary and notes (not the transcript) |
 
-Rich text: **bold**, *italic*, ~~strikethrough~~, `code`, underline, colors, links, inline equations, mentions (user, date, page, database, link, custom emoji)
+Rich text: **bold**, *italic*, ~~strikethrough~~, `code`, underline, colors, links, inline equations (as LaTeX source), mentions (user, date, page, database, link, custom emoji)
 
 Icons: emoji, uploaded or external images, custom emoji, and Notion's built-in icons
 
