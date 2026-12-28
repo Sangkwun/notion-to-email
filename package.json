@@ -23,6 +23,7 @@
   },
   "files": [
     "dist",
+    "!dist/cli.cjs*",
     "skills",
     ".claude-plugin"
   ],
