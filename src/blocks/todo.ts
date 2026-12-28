@@ -1,7 +1,8 @@
 import type { ToDoBlockObjectResponse } from "@notionhq/client/build/src/api-endpoints"
-import { el, section, row, column, a, img } from "../html"
-import { Color, isBackgroundColor, ColorMap, CalloutBackgroundColorMap } from "../constants"
+import { el, section, row, column, img } from "../html"
+import { Color } from "../constants"
 import { renderRichTexts } from "../richtext"
+import { applyColorStyle } from "../utils"
 import type { RenderContext } from "../types/internal"
 import type { StyleProps } from "../types/style"
 
@@ -12,13 +13,7 @@ function buildTodoStyle(color: Color): StyleProps {
     width: "100%",
     maxWidth: "100%",
   }
-  if (color !== "default") {
-    if (isBackgroundColor(color as Color)) {
-      s.background = CalloutBackgroundColorMap[color]
-    } else {
-      s.color = ColorMap[color as Color]
-    }
-  }
+  applyColorStyle(s, color)
   return s
 }
 

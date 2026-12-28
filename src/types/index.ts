@@ -1,8 +1,6 @@
 /**
  * Public API types for notion-to-email
  */
-import type { PageObjectResponse } from "@notionhq/client/build/src/api-endpoints"
-
 export type { StyleProps } from "./style"
 
 /** Options for renderFromNotion */

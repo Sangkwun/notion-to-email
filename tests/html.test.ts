@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { el, text, raw, frag, style, section, row, column, img, a, br } from "../src/html"
+import { el, text, frag, style, section, row, column, img, a, br } from "../src/html"
 
 describe("text()", () => {
   it("escapes HTML special characters", () => {
@@ -14,13 +14,6 @@ describe("text()", () => {
 
   it("escapes single quotes", () => {
     expect(text("it's")).toBe("it&#39;s")
-  })
-})
-
-describe("raw()", () => {
-  it("returns HTML without escaping", () => {
-    const svg = '<svg width="14"><path d="M0 0" /></svg>'
-    expect(raw(svg)).toBe(svg)
   })
 })
 

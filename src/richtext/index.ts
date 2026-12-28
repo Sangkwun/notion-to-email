@@ -1,7 +1,4 @@
-import type {
-  RichTextItemResponse,
-  PageObjectResponse,
-} from "@notionhq/client/build/src/api-endpoints"
+import type { RichTextItemResponse } from "@notionhq/client/build/src/api-endpoints"
 import { Color } from "../constants"
 import { renderTextRichText } from "./text"
 import { renderEquation } from "./equation"

@@ -4,8 +4,9 @@ import type {
   RichTextItemResponse,
 } from "@notionhq/client/build/src/api-endpoints"
 import { el, section, row, column } from "../html"
-import { Color, isBackgroundColor, ColorMap, CalloutBackgroundColorMap } from "../constants"
+import { Color } from "../constants"
 import { renderRichTexts } from "../richtext"
+import { applyColorStyle } from "../utils"
 import type { RenderContext } from "../types/internal"
 import type { StyleProps } from "../types/style"
 
@@ -19,13 +20,7 @@ function buildListBlockStyle(color: Color, isFirstNested?: boolean): StyleProps 
     paddingLeft: "0.125em",
     maxWidth: "100%",
   }
-  if (color !== "default") {
-    if (isBackgroundColor(color as Color)) {
-      s.background = CalloutBackgroundColorMap[color]
-    } else {
-      s.color = ColorMap[color as Color]
-    }
-  }
+  applyColorStyle(s, color)
   return s
 }
 

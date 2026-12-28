@@ -56,7 +56,7 @@ describe("phone width", () => {
     ["callout", { rich_text: [rt("Note")], color: "default", icon: null }],
     ["code", { rich_text: [rt("const a = 1")], language: "javascript" }],
   ])("draws a %s without width: 100%% on a padded div", (type, payload) => {
-    const divStyles = [...render(type, payload).matchAll(/<div style="([^"]*)"/g)].map((m) => m[1])
+    const divStyles = [...render(type, payload).matchAll(/<div style="([^"]*)"/g)].map((m) => m[1]!)
     const padded = divStyles.filter((style) => /(^|;)\s*padding(-left|-right)?:/.test(style))
     expect(padded.length).toBeGreaterThan(0)
     expect(padded.filter((style) => /(^|;)\s*width:\s*100%/.test(style))).toEqual([])

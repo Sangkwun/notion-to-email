@@ -2,12 +2,12 @@ import type {
   Heading1BlockObjectResponse,
   Heading2BlockObjectResponse,
   Heading3BlockObjectResponse,
-  RichTextItemResponse,
+  Heading4BlockObjectResponse,
 } from "@notionhq/client/build/src/api-endpoints"
-import type { Heading4BlockObjectResponse } from "../types/heading4"
 import { el, section, row, column } from "../html"
-import { Color, isBackgroundColor, ColorMap, CalloutBackgroundColorMap, TEXT_STYLES, FONT_FAMILY } from "../constants"
+import { Color, ColorMap, TEXT_STYLES, FONT_FAMILY } from "../constants"
 import { renderRichTexts } from "../richtext"
+import { applyColorStyle } from "../utils"
 import { renderToggleIconCell, toggleLink } from "./toggle-icon"
 import type { RenderContext } from "../types/internal"
 import type { StyleProps } from "../types/style"
@@ -45,13 +45,7 @@ function buildTextStyle(blockType: HeadingType, color: Color): StyleProps {
     margin: "0",
     padding: blockType === "heading_1" ? "0.1875em 0.125em 0em" : "0.1875em 0.125em",
   }
-  if (color !== "default") {
-    if (color.includes("background")) {
-      s.background = CalloutBackgroundColorMap[color]
-    } else {
-      s.color = ColorMap[color as Color]
-    }
-  }
+  applyColorStyle(s, color)
   return s
 }
 
@@ -67,36 +61,19 @@ export function renderHeading(
   renderChildren: (blockId: string, ctx: RenderContext) => string,
   noMarginTop?: boolean,
 ): string {
-  let headingType: HeadingType
-  let color: Color
-  let richText: RichTextItemResponse[]
-  let isToggleable = false
+  const headingType = block.type
+  let content: Heading1BlockObjectResponse["heading_1"]
+  if (block.type === "heading_1") content = block.heading_1
+  else if (block.type === "heading_2") content = block.heading_2
+  else if (block.type === "heading_3") content = block.heading_3
+  else content = block.heading_4
 
-  if ("heading_1" in block) {
-    headingType = "heading_1"; color = (block as Heading1BlockObjectResponse).heading_1.color as Color
-    richText = (block as Heading1BlockObjectResponse).heading_1.rich_text
-    isToggleable = (block as Heading1BlockObjectResponse).heading_1.is_toggleable
-  } else if ("heading_2" in block) {
-    headingType = "heading_2"; color = (block as Heading2BlockObjectResponse).heading_2.color as Color
-    richText = (block as Heading2BlockObjectResponse).heading_2.rich_text
-    isToggleable = (block as Heading2BlockObjectResponse).heading_2.is_toggleable
-  } else if ("heading_3" in block) {
-    headingType = "heading_3"; color = (block as Heading3BlockObjectResponse).heading_3.color as Color
-    richText = (block as Heading3BlockObjectResponse).heading_3.rich_text
-    isToggleable = (block as Heading3BlockObjectResponse).heading_3.is_toggleable
-  } else if ("heading_4" in block) {
-    const h4 = block as Heading4BlockObjectResponse
-    headingType = "heading_4"; color = h4.heading_4.color as Color
-    richText = h4.heading_4.rich_text; isToggleable = h4.heading_4.is_toggleable
-  } else {
-    return ""
-  }
-
+  const color = content.color as Color
   const textColor = color.includes("background") ? Color.Default : color
   const headingContent = el(
     headingTag[headingType],
     { style: buildTextStyle(headingType, color) },
-    renderRichTexts(richText, textColor),
+    renderRichTexts(content.rich_text, textColor),
   )
 
   const containerStyle: StyleProps = {
@@ -104,7 +81,7 @@ export function renderHeading(
     ...(noMarginTop ? { marginTop: "0" } : {}),
   }
 
-  if (isToggleable) {
+  if (content.is_toggleable) {
     // Empty when the toggle is, when its contents weren't fetched, or when none of its blocks draws anything
     const contents = block.has_children ? renderChildren(block.id, ctx) : ""
     const title = section(

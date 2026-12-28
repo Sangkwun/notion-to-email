@@ -51,7 +51,7 @@ export function extractPageIcon(page: PageObjectResponse): string | null {
   return null
 }
 
-/** Apply Notion color to a style object (shared pattern across all blocks) */
+/** Apply a block color to a style object. The default color leaves it as it is. */
 export function applyColorStyle(s: StyleProps, color: Color): void {
   if (color === Color.Default) return
   if (isBackgroundColor(color)) {

@@ -3,7 +3,7 @@ import type {
   TableBlockObjectResponse,
   TableRowBlockObjectResponse,
 } from "@notionhq/client/build/src/api-endpoints"
-import { el, text } from "../html"
+import { el } from "../html"
 import { Color, ColorMap, TEXT_STYLES } from "../constants"
 import { renderRichTexts } from "../richtext"
 import type { RenderContext, PageChildrenExtraInfo } from "../types/internal"

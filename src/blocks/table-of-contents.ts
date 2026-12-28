@@ -1,10 +1,10 @@
 import type {
   TableOfContentsBlockObjectResponse,
   BlockObjectResponse,
+  RichTextItemResponse,
 } from "@notionhq/client/build/src/api-endpoints"
 import { el, text } from "../html"
 import { Color, ColorMap } from "../constants"
-import { asHeading4Block } from "../types/heading4"
 import type { RenderContext, PageChildrenExtraInfo } from "../types/internal"
 import type { StyleProps } from "../types/style"
 
@@ -34,24 +34,17 @@ function extractHeadings(
 ): HeadingInfo[] {
   const headings: HeadingInfo[] = []
   for (const block of blocks) {
-    const h4 = asHeading4Block(block)
-    if (h4) {
+    let richText: RichTextItemResponse[] | undefined
+    if (block.type === "heading_1") richText = block.heading_1.rich_text
+    else if (block.type === "heading_2") richText = block.heading_2.rich_text
+    else if (block.type === "heading_3") richText = block.heading_3.rich_text
+    else if (block.type === "heading_4") richText = block.heading_4.rich_text
+    if (richText) {
       headings.push({
-        id: h4.id,
-        level: 4,
-        text: h4.heading_4.rich_text.map((rt) => rt.plain_text).join(""),
+        id: block.id,
+        level: Number(block.type.slice(-1)) as HeadingInfo["level"],
+        text: richText.map((rt) => rt.plain_text).join(""),
       })
-    } else if (
-      block.type === "heading_1" ||
-      block.type === "heading_2" ||
-      block.type === "heading_3"
-    ) {
-      const level = parseInt(block.type.split("_")[1]!) as 1 | 2 | 3
-      let t = ""
-      if (block.type === "heading_1") t = block.heading_1.rich_text.map((rt) => rt.plain_text).join("")
-      else if (block.type === "heading_2") t = block.heading_2.rich_text.map((rt) => rt.plain_text).join("")
-      else t = block.heading_3.rich_text.map((rt) => rt.plain_text).join("")
-      headings.push({ id: block.id, level, text: t })
     }
     if (block.has_children && extraData[block.id]) {
       const childrenInfo = extraData[block.id] as PageChildrenExtraInfo

@@ -7,7 +7,6 @@ import type {
   DatabaseObjectResponse,
   ListBlockChildrenResponse,
   PageObjectResponse,
-  PartialBlockObjectResponse,
   RichTextItemResponse,
 } from "@notionhq/client/build/src/api-endpoints"
 import type {
@@ -82,10 +81,3 @@ export type ExtraInfo =
 
 /** Map of block ID → extra info */
 export type ExtraData = Record<string, ExtraInfo>
-
-/** Column blocks structure */
-export interface ColumnBlocks {
-  type: "column_list"
-  block: (PartialBlockObjectResponse | BlockObjectResponse)[]
-  columns: ListBlockChildrenResponse[]
-}

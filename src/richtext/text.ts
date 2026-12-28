@@ -1,4 +1,4 @@
-import type { TextRichTextItemResponse, RichTextItemResponse } from "@notionhq/client/build/src/api-endpoints"
+import type { TextRichTextItemResponse } from "@notionhq/client/build/src/api-endpoints"
 import { el, text, br, frag } from "../html"
 import { Color } from "../constants"
 import { buildRichTextStyle } from "./style"

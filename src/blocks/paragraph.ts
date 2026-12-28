@@ -1,10 +1,10 @@
 import type { ParagraphBlockObjectResponse } from "@notionhq/client/build/src/api-endpoints"
-import { el, frag, section, row, column } from "../html"
-import { Color, isBackgroundColor, ColorMap, CalloutBackgroundColorMap } from "../constants"
+import { section, row, column } from "../html"
+import { Color } from "../constants"
 import { renderRichTexts } from "../richtext"
+import { applyColorStyle } from "../utils"
 import type { RenderContext } from "../types/internal"
 import type { StyleProps } from "../types/style"
-import type { PageChildrenExtraInfo } from "../types/internal"
 
 function buildParagraphStyle(color: Color, isEmpty: boolean = false): StyleProps {
   const s: StyleProps = {
@@ -17,13 +17,7 @@ function buildParagraphStyle(color: Color, isEmpty: boolean = false): StyleProps
     maxWidth: "100%",
   }
   if (isEmpty) s.minHeight = "1em"
-  if (color !== "default") {
-    if (isBackgroundColor(color as Color)) {
-      s.background = CalloutBackgroundColorMap[color]
-    } else {
-      s.color = ColorMap[color as Color]
-    }
-  }
+  applyColorStyle(s, color)
   return s
 }
 

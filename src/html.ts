@@ -15,11 +15,6 @@ export function text(content: string): string {
   return content.replace(/[&<>"']/g, (ch) => ESCAPE_MAP[ch]!)
 }
 
-/** Insert raw HTML without escaping */
-export function raw(html: string): string {
-  return html
-}
-
 /** Join children, filtering out null/undefined/false/empty */
 export function frag(
   ...children: (string | null | undefined | false | (string | null | undefined | false)[])[]
@@ -170,18 +165,6 @@ export function column(
   ...children: (string | null | undefined | false)[]
 ): string {
   return el("td", attrs, ...children)
-}
-
-/** Multi-column layout: creates a table row with columns of specified widths */
-export function columns(
-  widths: string[],
-  contents: (string | null | undefined | false)[],
-  attrs: Attrs = {},
-): string {
-  const cells = widths.map((width, i) =>
-    column({ style: { width }, valign: "top" }, contents[i] ?? ""),
-  )
-  return section(attrs, row({}, ...cells))
 }
 
 /** <img> with display:block default (prevents email client spacing) */

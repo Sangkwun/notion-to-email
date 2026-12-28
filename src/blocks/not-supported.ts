@@ -3,19 +3,16 @@ import { TEXT_STYLES } from "../constants"
 import type { RenderContext } from "../types/internal"
 
 export enum NotSupportedType {
-  PRIVATE_PAGE,
   SVG_IMAGE,
   NOT_SUPPORTED,
 }
 
 const ICON_BY_TYPE: Record<NotSupportedType, string> = {
-  [NotSupportedType.PRIVATE_PAGE]: "disabled_visible.png",
   [NotSupportedType.SVG_IMAGE]: "polyline.png",
   [NotSupportedType.NOT_SUPPORTED]: "warning.png",
 }
 
 const REASON_BY_TYPE: Record<NotSupportedType, string> = {
-  [NotSupportedType.PRIVATE_PAGE]: "Please set the public setting in Notion.",
   [NotSupportedType.SVG_IMAGE]: "SVG image is not available.",
   [NotSupportedType.NOT_SUPPORTED]: "View on Notion",
 }

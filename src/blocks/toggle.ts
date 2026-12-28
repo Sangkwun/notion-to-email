@@ -1,7 +1,8 @@
 import type { ToggleBlockObjectResponse } from "@notionhq/client/build/src/api-endpoints"
 import { section, row, column, a } from "../html"
-import { Color, isBackgroundColor, ColorMap, CalloutBackgroundColorMap } from "../constants"
+import { Color, ColorMap } from "../constants"
 import { renderRichTexts } from "../richtext"
+import { applyColorStyle } from "../utils"
 import { renderToggleIconCell, toggleLink } from "./toggle-icon"
 import type { RenderContext } from "../types/internal"
 import type { StyleProps } from "../types/style"
@@ -13,13 +14,7 @@ function buildToggleBlockStyle(color: Color): StyleProps {
     paddingLeft: "0.125em",
     maxWidth: "100%",
   }
-  if (color !== "default") {
-    if (isBackgroundColor(color as Color)) {
-      s.background = CalloutBackgroundColorMap[color]
-    } else {
-      s.color = ColorMap[color as Color]
-    }
-  }
+  applyColorStyle(s, color)
   return s
 }
 
