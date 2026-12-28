@@ -152,17 +152,17 @@ const html = renderNotionEmail(page, children, extraData, options)
 | Divider | ✅ |
 | Code | ✅ |
 | Equation | ✅ as LaTeX source |
-| Image | ✅ |
+| Image | ✅ an SVG as a link, most mail apps don't draw it |
 | Video | ✅ YouTube (watch, youtu.be, Shorts) as a thumbnail; other videos as a link card |
 | Embed / PDF / Audio / Link preview | ✅ as a link card |
-| File | ✅ |
+| File | ✅ an uploaded file links to its place on the Notion page, since its own address expires |
 | Bookmark | ✅ |
 | Table | ✅ |
 | Column List | ✅ |
 | Child Page | ✅ |
 | Child Database | ✅ as a link |
 | Synced Block | ✅ |
-| Link to Page | ✅ |
+| Link to Page / Database | ✅ |
 | Table of Contents | ✅ |
 | Tabs | ✅ each tab's label and content |
 | AI meeting notes | ✅ summary and notes (not the transcript) |

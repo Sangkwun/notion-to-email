@@ -7,6 +7,7 @@ import { renderParagraph } from "./paragraph"
 import { renderImage } from "./image"
 import { renderHeading } from "./heading"
 import { renderList } from "./list"
+import { formatListNumber, type NumberedListFormat } from "./list-number"
 import { renderTodo } from "./todo"
 import { renderToggle } from "./toggle"
 import { renderDivider } from "./divider"
@@ -48,7 +49,7 @@ export function renderChildrenResults(
   firstNoMarginTop?: boolean,
   firstNestedList?: boolean,
 ): string {
-  let numberedCount = 1
+  let numbered: { next: number; format: NumberedListFormat } | undefined
   const parts: string[] = []
 
   for (let index = 0; index < results.length; index++) {
@@ -56,14 +57,18 @@ export function renderChildrenResults(
     if (!isFullBlock(block)) continue
 
     if (block.type === "numbered_list_item") {
+      const { list_start_index, list_format } = block.numbered_list_item
+      // Only the first item of a list says where it starts and how it counts, so one that does begins a new list
+      if (!numbered || list_start_index !== undefined || list_format !== undefined) {
+        numbered = { next: list_start_index ?? 1, format: list_format ?? "numbers" }
+      }
       parts.push(
-        renderList(block, ctx, renderBlockChildren, numberedCount, index === 0 && firstNestedList),
+        renderList(block, ctx, renderBlockChildren, `${formatListNumber(numbered.next, numbered.format)}.`, index === 0 && firstNestedList),
       )
-      numberedCount += 1
+      numbered.next += 1
       continue
-    } else {
-      numberedCount = 1
     }
+    numbered = undefined
 
     if (block.type === "paragraph") {
       parts.push(renderParagraph(block, ctx, renderBlockChildren))
@@ -115,7 +120,7 @@ export function renderChildrenResults(
     } else if (block.type === "transcription" || block.type === "meeting_notes") {
       parts.push(renderMeetingNotes(block, ctx, renderChildrenResults))
     } else if (block.type === "file") {
-      parts.push(renderFile(block, ctx.assetBaseUrl))
+      parts.push(renderFile(block, ctx))
     } else if (block.type === "synced_block") {
       parts.push(renderSyncedBlock(block, ctx, renderChildrenResults))
     } else if (block.type === "link_to_page") {

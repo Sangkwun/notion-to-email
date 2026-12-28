@@ -2,7 +2,7 @@ import type { ToDoBlockObjectResponse } from "@notionhq/client/build/src/api-end
 import { el, section, row, column, img } from "../html"
 import { Color } from "../constants"
 import { renderRichTexts } from "../richtext"
-import { applyColorStyle } from "../utils"
+import { applyColorStyle, blockTextColor } from "../utils"
 import type { RenderContext } from "../types/internal"
 import type { StyleProps } from "../types/style"
 
@@ -81,11 +81,10 @@ export function renderTodo(
     {
       style: {
         padding: "0.1875em 0.125em",
-        textDecoration: isChecked ? "line-through rgba(55, 53, 47, 0.25)" : "none",
-        color: isChecked ? "rgb(134, 142, 150)" : "inherit",
       },
     },
-    renderRichTexts(richText, Color.Default),
+    // Notion greys out what is done
+    renderRichTexts(richText, isChecked ? Color.Gray : blockTextColor(block.to_do.color as Color)),
   )
 
   let childrenRow: string | null = null

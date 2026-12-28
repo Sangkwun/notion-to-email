@@ -7,8 +7,9 @@ import type {
 import { el, section, row, column } from "../html"
 import { Color, ColorMap, TEXT_STYLES, FONT_FAMILY } from "../constants"
 import { renderRichTexts } from "../richtext"
-import { applyColorStyle } from "../utils"
-import { renderToggleIconCell, toggleLink } from "./toggle-icon"
+import { applyColorStyle, blockTextColor } from "../utils"
+import { notionBlockUrl } from "./link-card"
+import { renderToggleIconCell } from "./toggle-icon"
 import type { RenderContext } from "../types/internal"
 import type { StyleProps } from "../types/style"
 
@@ -69,7 +70,7 @@ export function renderHeading(
   else content = block.heading_4
 
   const color = content.color as Color
-  const textColor = color.includes("background") ? Color.Default : color
+  const textColor = blockTextColor(color)
   const headingContent = el(
     headingTag[headingType],
     { style: buildTextStyle(headingType, color) },
@@ -88,7 +89,7 @@ export function renderHeading(
       { style: containerStyle },
       row(
         {},
-        renderToggleIconCell(toggleLink(block.id, ctx.page), contents !== "", ctx.assetBaseUrl),
+        renderToggleIconCell(notionBlockUrl(ctx, block.id), contents !== "", ctx.assetBaseUrl),
         column({ style: { width: "100%" } }, headingContent),
       ),
     )

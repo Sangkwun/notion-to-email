@@ -1,9 +1,10 @@
 import type { ToggleBlockObjectResponse } from "@notionhq/client/build/src/api-endpoints"
 import { section, row, column, a } from "../html"
-import { Color, ColorMap } from "../constants"
+import { type Color, ColorMap } from "../constants"
 import { renderRichTexts } from "../richtext"
-import { applyColorStyle } from "../utils"
-import { renderToggleIconCell, toggleLink } from "./toggle-icon"
+import { applyColorStyle, blockTextColor } from "../utils"
+import { notionBlockUrl } from "./link-card"
+import { renderToggleIconCell } from "./toggle-icon"
 import type { RenderContext } from "../types/internal"
 import type { StyleProps } from "../types/style"
 
@@ -23,14 +24,14 @@ export function renderToggle(
   ctx: RenderContext,
   renderChildren: (blockId: string, ctx: RenderContext, opts?: { firstNestedList?: boolean; firstNoMarginTop?: boolean }) => string,
 ): string {
-  const link = toggleLink(block.id, ctx.page)
+  const link = notionBlockUrl(ctx, block.id)
 
   // Empty when the toggle is, when its contents weren't fetched, or when none of its blocks draws anything
   const contents = block.has_children ? renderChildren(block.id, ctx) : ""
 
   // A label that holds its own links (text links, page mentions) can't sit inside the toggle's link:
   // nested <a> is invalid and browsers close the outer link early. The triangle still links to Notion.
-  const label = renderRichTexts(block.toggle.rich_text, Color.Default)
+  const label = renderRichTexts(block.toggle.rich_text, blockTextColor(block.toggle.color as Color))
   const contentCell = column(
     { style: { width: "100%" } },
     label.includes("<a ")
@@ -39,7 +40,7 @@ export function renderToggle(
   )
 
   return section(
-    { style: buildToggleBlockStyle(block[block.type].color as Color) },
+    { style: buildToggleBlockStyle(block.toggle.color as Color) },
     row({}, renderToggleIconCell(link, contents !== "", ctx.assetBaseUrl), contentCell),
     contents && row({}, column({ colSpan: 2, style: { paddingLeft: "1.5em" } }, contents)),
   )

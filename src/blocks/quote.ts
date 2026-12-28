@@ -2,7 +2,7 @@ import type { QuoteBlockObjectResponse } from "@notionhq/client/build/src/api-en
 import { el, section, row, column } from "../html"
 import { Color, isBackgroundColor, ColorMap } from "../constants"
 import { renderRichTexts } from "../richtext"
-import { applyColorStyle } from "../utils"
+import { applyColorStyle, blockTextColor } from "../utils"
 import type { RenderContext } from "../types/internal"
 import type { StyleProps } from "../types/style"
 
@@ -33,7 +33,7 @@ export function renderQuote(
     ? ColorMap[getBaseColor(quoteColor)]!
     : "currentcolor"
 
-  const textColor = quoteColor.includes("background") ? Color.Default : quoteColor
+  const textColor = blockTextColor(quoteColor)
 
   let childrenHtml = ""
   if (block.has_children && ctx.extraData[block.id]) {

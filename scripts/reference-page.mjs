@@ -40,8 +40,8 @@ export const EXPECTED_LINES = [
   ["WATCH mention-database " + DATABASE],
   // "User" is what the renderer shows when the API gives no name
   [/^WATCH mention-user @(?!User$)\S/],
-  // 2026-01-15T09:00+09:00 is January 15 in UTC, January 14 west of it
-  [/^WATCH mention-date @January 1[45], 2026$/],
+  // The end was given as a day; the API may answer it with a time
+  [/^WATCH mention-date @January 15, 2026 9:00 AM \(GMT\+9\) → January 16, 2026/],
   ["WATCH bullet"],
   ["WATCH bullet child"],
   ["WATCH numbered one"],
@@ -78,6 +78,7 @@ export const EXPECTED_LINES = [
   ["WATCH video file"],
   ["https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"],
   ["WATCH pdf caption"],
+  ["WATCH file caption"],
   ["https://download.samplelib.com/mp3/sample-3s.mp3"],
   ["WATCH audio caption"],
   [CHILD_PAGE, 2],
@@ -90,6 +91,8 @@ export const EXPECTED_LINES = [
 
 /** Strings the rendered HTML must hold, as [html, count?] */
 export const EXPECTED_HTML = [
+  // The first row of the table is a header
+  ["<th "],
   // Native Notion icons: page, callout, second tab (the pdf card uses the same document icon)
   ["/icons/pizza_blue.png"],
   ["/icons/light-bulb_yellow.png"],

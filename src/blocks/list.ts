@@ -4,9 +4,9 @@ import type {
   RichTextItemResponse,
 } from "@notionhq/client/build/src/api-endpoints"
 import { el, section, row, column } from "../html"
-import { Color } from "../constants"
+import type { Color } from "../constants"
 import { renderRichTexts } from "../richtext"
-import { applyColorStyle } from "../utils"
+import { applyColorStyle, blockTextColor } from "../utils"
 import type { RenderContext } from "../types/internal"
 import type { StyleProps } from "../types/style"
 
@@ -28,7 +28,7 @@ export function renderList(
   block: ListBlock,
   ctx: RenderContext,
   renderChildren: (blockId: string, ctx: RenderContext, opts?: { firstNestedList?: boolean; firstNoMarginTop?: boolean }) => string,
-  number?: number,
+  marker?: string,
   isFirstNested?: boolean,
 ): string {
   const isNumbered = block.type === "numbered_list_item"
@@ -56,13 +56,13 @@ export function renderList(
     el(
       "span",
       isNumbered ? {} : { style: { fontSize: "1.5em", lineHeight: 1 } },
-      isNumbered ? `${number}.` : "•",
+      isNumbered ? marker : "•",
     ),
   )
 
   const contentCell = column(
     { style: { padding: "0.1875em 0.125em" } },
-    renderRichTexts(richText, Color.Default),
+    renderRichTexts(richText, blockTextColor(color)),
   )
 
   let childrenRow: string | null = null

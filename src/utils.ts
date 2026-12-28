@@ -48,6 +48,7 @@ export function extractPageIcon(page: PageObjectResponse): string | null {
   if (icon.type === "external") return icon.external.url
   if (icon.type === "file") return icon.file.url
   if (icon.type === "icon") return notionIconUrl(DEFAULT_ASSET_BASE_URL, icon.icon)
+  if (icon.type === "custom_emoji") return icon.custom_emoji.url ?? null
   return null
 }
 
@@ -59,6 +60,35 @@ export function applyColorStyle(s: StyleProps, color: Color): void {
   } else {
     s.color = ColorMap[color]
   }
+}
+
+/** An address as a page writes it ("/icon.png", "//cdn/icon.png") made whole, or undefined when it can't be read */
+export function resolveUrl(address: string | undefined, base: string): string | undefined {
+  if (!address) return undefined
+  for (const from of [undefined, base]) {
+    try {
+      return new URL(address, from).href
+    } catch {
+      // Not a whole address, or a base that is none
+    }
+  }
+  return undefined
+}
+
+/** Color of the text in a block of this color: a background color leaves the text as it is */
+export function blockTextColor(color: Color): Color {
+  return isBackgroundColor(color) ? Color.Default : color
+}
+
+/** Address of a page or database that readers can open: the published one when there is one */
+export function pageUrl(page: { id: string; url: string; public_url: string | null }): string {
+  // The API answers with the ID alone when the connection sees only a part of it
+  return page.public_url || page.url || notionUrl(page.id)
+}
+
+/** Address of a page or database that only its ID is known of */
+export function notionUrl(id: string): string {
+  return `https://www.notion.so/${id.replaceAll("-", "")}`
 }
 
 /** Check if a rich text item has annotations */

@@ -5,6 +5,7 @@ import type {
 } from "@notionhq/client/build/src/api-endpoints"
 import { el, text } from "../html"
 import { Color, ColorMap } from "../constants"
+import { applyColorStyle } from "../utils"
 import type { RenderContext, PageChildrenExtraInfo } from "../types/internal"
 import type { StyleProps } from "../types/style"
 
@@ -67,7 +68,8 @@ export function renderTableOfContents(
     ? extractHeadings(pageBlocks.info.results as BlockObjectResponse[], ctx.extraData)
     : []
 
-  const color = (block.table_of_contents.color as Color) || "default"
+  const style: StyleProps = { margin: "0.25em 0", width: "100%", color: ColorMap.default }
+  applyColorStyle(style, (block.table_of_contents.color as Color) || Color.Default)
 
   const items =
     headings.length > 0
@@ -100,13 +102,7 @@ export function renderTableOfContents(
 
   return el(
     "div",
-    {
-      style: {
-        margin: "0.25em 0",
-        width: "100%",
-        color: ColorMap[color],
-      },
-    },
+    { style },
     items,
   )
 }

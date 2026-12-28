@@ -1,5 +1,5 @@
 import type { RichTextItemResponse } from "@notionhq/client/build/src/api-endpoints"
-import { a } from "../html"
+import { a, el } from "../html"
 
 export const defaultAnnotations: RichTextItemResponse["annotations"] = {
   bold: false,
@@ -8,6 +8,11 @@ export const defaultAnnotations: RichTextItemResponse["annotations"] = {
   underline: false,
   code: false,
   color: "default",
+}
+
+/** Text that is underlined and struck through: the style draws the underline, <s> the other line */
+export function strikeUnderlined(annotations: RichTextItemResponse["annotations"], content: string): string {
+  return annotations.underline && annotations.strikethrough ? el("s", {}, content) : content
 }
 
 /** Wrap inline content in a link styled like Notion's inline links */

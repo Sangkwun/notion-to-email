@@ -6,7 +6,7 @@ import { el, img, text, frag } from "../html"
 import { Color, TEXT_STYLES } from "../constants"
 import { buildRichTextStyle } from "./style"
 import { hasAnnotations } from "../utils"
-import { defaultAnnotations, inlineLink } from "./shared"
+import { defaultAnnotations, inlineLink, strikeUnderlined } from "./shared"
 
 type MentionItem = RichTextItemResponseCommon & MentionRichTextItemResponse
 
@@ -37,9 +37,47 @@ function renderMentionUser(
     el(
       "span",
       { style: buildRichTextStyle(annotations, blockColor) },
-      text(userName ?? "User"),
+      strikeUnderlined(annotations, text(userName ?? "User")),
     ),
   )
+}
+
+/**
+ * A Notion date as written there: "2026-11-25" → "November 25, 2026", with a time
+ * "2026-01-15T09:00:00.000+09:00" → "January 15, 2026 9:00 AM (GMT+9)". The server's time zone has no part in it.
+ * An end on the same day is only its time: "January 15, 2026 9:00 AM → 10:00 AM (GMT+9)".
+ */
+export function formatDate(start: string, end?: string | null, timeZone?: string | null): string {
+  const from = readDate(start, timeZone)
+  const to = end ? readDate(end, timeZone) : undefined
+  if (!to) return withZone(from)
+  if (from.clock && to.clock && from.day === to.day && from.zone === to.zone) {
+    return `${from.day} ${from.clock} → ${to.clock}${from.zone}`
+  }
+  return `${withZone(from)} → ${withZone(to)}`
+}
+
+const withZone = ({ day, clock, zone }: ReturnType<typeof readDate>) => (clock ? `${day} ${clock}${zone}` : day)
+
+/** A time comes with its offset from UTC, or without one next to the name of its zone */
+function readDate(value: string, timeZone?: string | null): { day: string; clock: string; zone: string } {
+  const [, day, time, zone] = value.match(/^(\d{4}-\d{2}-\d{2})(?:T(\d{2}:\d{2})[\d:.]*(Z|[+-]\d{2}:?\d{2})?)?/) ?? []
+  if (!day) return { day: value, clock: "", zone: "" }
+  const wallClock = new Date(`${day}T${time ?? "00:00"}:00Z`)
+  return {
+    day: wallClock.toLocaleDateString("en-US", { timeZone: "UTC", year: "numeric", month: "long", day: "numeric" }),
+    clock: time
+      ? wallClock.toLocaleTimeString("en-US", { timeZone: "UTC", hour: "numeric", minute: "2-digit" }).replace(/\s/g, " ")
+      : "",
+    zone: zone ? ` (${formatZone(zone)})` : timeZone ? ` (${timeZone})` : "",
+  }
+}
+
+/** "+09:00" → "GMT+9", "-03:30" → "GMT-3:30" */
+function formatZone(zone: string): string {
+  const [, sign, hours, minutes] = zone.match(/^([+-])(\d{2}):?(\d{2})$/) ?? []
+  if (!sign || (hours === "00" && minutes === "00")) return "GMT"
+  return `GMT${sign}${Number(hours)}${minutes === "00" ? "" : `:${minutes}`}`
 }
 
 function renderMentionDate(
@@ -47,7 +85,7 @@ function renderMentionDate(
   blockColor: Color,
 ): string {
   if (richtext.mention.type !== "date") return ""
-  const date = new Date(richtext.mention.date.start)
+  const { start, end, time_zone } = richtext.mention.date
   const annotations = hasAnnotations(richtext)
     ? richtext.annotations
     : defaultAnnotations
@@ -66,7 +104,7 @@ function renderMentionDate(
     el(
       "span",
       { style: buildRichTextStyle(annotations, blockColor) },
-      text(date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })),
+      strikeUnderlined(annotations, text(formatDate(start, end, time_zone))),
     ),
   )
 }
@@ -103,7 +141,7 @@ function renderMentionText(
   const annotations = hasAnnotations(richtext)
     ? richtext.annotations
     : defaultAnnotations
-  const span = el("span", { style: buildRichTextStyle(annotations, blockColor) }, text(label))
+  const span = el("span", { style: buildRichTextStyle(annotations, blockColor) }, strikeUnderlined(annotations, text(label)))
   return href ? inlineLink(href, span) : span
 }
 

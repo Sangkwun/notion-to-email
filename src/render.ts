@@ -36,7 +36,8 @@ export function renderNotionEmail(
 ): string {
   const ctx: RenderContext = {
     page,
-    extraData,
+    // The table of contents reads the blocks of the page itself
+    extraData: { page_root_blocks: { type: "page_children", info: children }, ...extraData },
     options: {
       ...options,
       onUnsupportedBlock: options?.onUnsupportedBlock ?? "placeholder",

@@ -3,7 +3,7 @@ import { el, section, row, column, a, img, text } from "../html"
 import { ColorMap } from "../constants"
 import { renderCaption } from "./caption"
 import type { RenderContext } from "../types/internal"
-import { notionIconUrl } from "../utils"
+import { notionIconUrl, pageUrl } from "../utils"
 
 type MediaSource =
   | { type: "external"; external: { url: string } }
@@ -11,7 +11,7 @@ type MediaSource =
 
 /** Link to a block on the Notion page (for content email can't show, such as uploaded files) */
 export function notionBlockUrl(ctx: RenderContext, blockId: string): string {
-  return `${ctx.page.public_url || ctx.page.url}#${blockId.replaceAll("-", "")}`
+  return `${pageUrl(ctx.page)}#${blockId.replaceAll("-", "")}`
 }
 
 export function viewOnNotionLabel(ctx: RenderContext): string {

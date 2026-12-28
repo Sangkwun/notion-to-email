@@ -40,6 +40,7 @@ export function buildRichTextStyle(
   if (annotation.bold) s.fontWeight = "600"
   if (annotation.italic) s.fontStyle = "italic"
   if (annotation.strikethrough) s.textDecoration = "line-through"
+  // Outlook on Windows draws neither when text-decoration holds both; strikeUnderlined() adds the other line
   if (annotation.underline) s.textDecoration = "underline"
   if (annotation.code) {
     s.fontFamily = "monospace"

@@ -1,17 +1,8 @@
-import type {
-  ChildDatabaseBlockObjectResponse,
-  DatabaseObjectResponse,
-} from "@notionhq/client/build/src/api-endpoints"
 import { section, row, column, a, img, text } from "../../html"
 import type { RenderContext } from "../../types/internal"
 
-export function renderDatabaseLinkView(
-  block: ChildDatabaseBlockObjectResponse,
-  ctx: RenderContext,
-  databaseInfo?: DatabaseObjectResponse,
-): string {
-  const childDatabasePublicURL = databaseInfo?.url || ctx.page.public_url || ctx.page.url
-
+/** A line with the database icon and the linked title of a database */
+export function renderDatabaseLinkView(title: string, href: string, ctx: RenderContext): string {
   return section(
     { style: { margin: "1px 0", padding: "0.1875em 0.125em" } },
     row(
@@ -36,7 +27,7 @@ export function renderDatabaseLinkView(
         { style: { marginRight: "0.125em", verticalAlign: "middle" } },
         a(
           {
-            href: childDatabasePublicURL,
+            href,
             style: {
               color: "inherit",
               textDecoration: "none",
@@ -46,7 +37,7 @@ export function renderDatabaseLinkView(
               borderBottom: "1px solid rgba(55, 53, 47, 0.16)",
             },
           },
-          text(block.child_database.title || "Untitled"),
+          text(title),
         ),
       ),
     ),

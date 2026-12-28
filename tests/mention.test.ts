@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest"
 import type { RichTextItemResponse } from "@notionhq/client/build/src/api-endpoints"
 import { renderRichText } from "../src/richtext"
 import { Color } from "../src/constants"
+import { formatDate } from "../src/richtext/mention"
 import { mention } from "./fixtures/coverage"
 
 const render = (item: object) => renderRichText(item as RichTextItemResponse, Color.Default)
@@ -88,7 +89,44 @@ describe("mentions", () => {
 
   it("keeps user and date mentions as before", () => {
     expect(render(mention({ type: "user", user: { object: "user", id: "u1", name: "Alex" } }, "@Alex"))).toContain(">Alex</span>")
-    // Noon UTC falls on the same date from UTC-11 to UTC+11, so the server's time zone doesn't matter
-    expect(render(mention({ type: "date", date: { start: "2026-11-25T12:00:00.000Z", end: null } }, "Nov 25"))).toContain("November 25, 2026")
+    expect(render(mention({ type: "date", date: { start: "2026-11-25", end: null } }, "Nov 25"))).toContain(">November 25, 2026<")
+  })
+})
+
+describe("dates", () => {
+  it("shows the day, the time and the zone as Notion holds them, whatever zone the server is in", () => {
+    const before = process.env.TZ
+    try {
+      for (const zone of ["America/New_York", "UTC", "Pacific/Kiritimati"]) {
+        process.env.TZ = zone
+        expect(formatDate("2026-11-25")).toBe("November 25, 2026")
+        expect(formatDate("2026-01-15T09:00:00.000+09:00")).toBe("January 15, 2026 9:00 AM (GMT+9)")
+        expect(formatDate("2026-01-15T23:30:00.000-03:30")).toBe("January 15, 2026 11:30 PM (GMT-3:30)")
+        expect(formatDate("2026-01-15T00:00:00.000Z")).toBe("January 15, 2026 12:00 AM (GMT)")
+      }
+    } finally {
+      if (before === undefined) delete process.env.TZ
+      else process.env.TZ = before
+    }
+  })
+
+  it("shows both ends of a range", () => {
+    const html = render(mention({ type: "date", date: { start: "2026-11-25", end: "2026-11-28" } }, ""))
+    expect(html).toContain(">November 25, 2026 → November 28, 2026<")
+  })
+
+  it("shows only the time of an end on the same day", () => {
+    expect(formatDate("2026-01-15T19:00:00.000+09:00", "2026-01-15T21:00:00.000+09:00")).toBe("January 15, 2026 7:00 PM → 9:00 PM (GMT+9)")
+    expect(formatDate("2026-01-15T19:00:00.000+09:00", "2026-01-16T01:00:00.000+09:00")).toBe("January 15, 2026 7:00 PM (GMT+9) → January 16, 2026 1:00 AM (GMT+9)")
+    expect(formatDate("2026-01-15T19:00:00.000+09:00", "2026-01-15")).toBe("January 15, 2026 7:00 PM (GMT+9) → January 15, 2026")
+  })
+
+  it("names the zone of a time that comes without an offset", () => {
+    expect(formatDate("2026-09-15T09:00:00", null, "America/Los_Angeles")).toBe("September 15, 2026 9:00 AM (America/Los_Angeles)")
+    expect(formatDate("2026-09-15", null, "America/Los_Angeles")).toBe("September 15, 2026")
+  })
+
+  it("shows a value it can't read as it is", () => {
+    expect(formatDate("someday")).toBe("someday")
   })
 })

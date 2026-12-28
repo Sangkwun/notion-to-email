@@ -17,9 +17,8 @@ export function renderColumnList(
 
   const cells = info.results
     .map((b, index) => {
-      const columnInfo = ctx.extraData[b.id] as PageChildrenExtraInfo | null
-      if (!columnInfo) return null
-
+      // An empty column has no children to fetch, but it takes its place in the row
+      const columnInfo = ctx.extraData[b.id] as PageChildrenExtraInfo | undefined
       const widthRatio =
         (b as ColumnBlockObjectResponse).column?.width_ratio ||
         1 / info.results.length
@@ -30,7 +29,7 @@ export function renderColumnList(
             verticalAlign: "top",
           },
         },
-        renderChildrenFromResults(columnInfo.info.results, ctx),
+        columnInfo ? renderChildrenFromResults(columnInfo.info.results, ctx) : "",
       )
 
       const gutter =
@@ -40,7 +39,6 @@ export function renderColumnList(
 
       return frag(contentColumn, gutter)
     })
-    .filter(Boolean)
     .join("")
 
   return el(

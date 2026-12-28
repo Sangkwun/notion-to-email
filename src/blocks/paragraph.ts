@@ -1,8 +1,8 @@
 import type { ParagraphBlockObjectResponse } from "@notionhq/client/build/src/api-endpoints"
 import { section, row, column } from "../html"
-import { Color } from "../constants"
+import type { Color } from "../constants"
 import { renderRichTexts } from "../richtext"
-import { applyColorStyle } from "../utils"
+import { applyColorStyle, blockTextColor } from "../utils"
 import type { RenderContext } from "../types/internal"
 import type { StyleProps } from "../types/style"
 
@@ -32,7 +32,7 @@ export function renderParagraph(
 
   const contentRow = row(
     {},
-    column({}, renderRichTexts(paragraph.rich_text, Color.Default)),
+    column({}, renderRichTexts(paragraph.rich_text, blockTextColor(color))),
   )
 
   let childrenRow: string | null = null

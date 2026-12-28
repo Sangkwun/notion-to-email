@@ -1,5 +1,6 @@
 import { el, section, row, column, a, img, text } from "../html"
 import { TEXT_STYLES } from "../constants"
+import { pageUrl } from "../utils"
 import type { RenderContext } from "../types/internal"
 
 export enum NotSupportedType {
@@ -33,7 +34,7 @@ export function renderNotSupported(
   const prefix = type === NotSupportedType.NOT_SUPPORTED && blockType ? `${blockType} ` : ""
 
   return a(
-    { href: ctx.page.url },
+    { href: pageUrl(ctx.page) },
     section(
       {
         style: {

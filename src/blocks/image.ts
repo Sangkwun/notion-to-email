@@ -13,10 +13,12 @@ export function renderImage(
     block.image.type === "external" ? block.image.external?.url : block.image.file?.url
   if (!sourceUrl) return ""
 
+  if (sourceUrl.includes(".svg")) {
+    const placeholder = renderNotSupported(NotSupportedType.SVG_IMAGE, ctx)
+    return placeholder && placeholder + renderCaption(block.image.caption)
+  }
+
   if (block.image.type === "external") {
-    if (sourceUrl.includes(".svg")) {
-      return renderNotSupported(NotSupportedType.SVG_IMAGE, ctx)
-    }
     return el(
       "div",
       { style: { margin: "0.25em 0" } },
@@ -30,10 +32,6 @@ export function renderImage(
       ),
       renderCaption(block.image.caption),
     )
-  }
-
-  if (sourceUrl.includes(".svg")) {
-    return renderNotSupported(NotSupportedType.SVG_IMAGE, ctx)
   }
 
   const imageUrl = ctx.resolveImageUrl(sourceUrl, {

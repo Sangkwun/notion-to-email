@@ -29,7 +29,7 @@ describe("toggle label", () => {
     ])
     expect(anchorsNest(html)).toBe(false)
     expect(html).toContain('href="https://www.notion.so/p1"')
-    expect(html).toContain("> first</span>")
+    expect(html).toContain("> first</span>")
   })
 
   it("does not nest a text link inside the toggle's link", () => {

@@ -2,6 +2,7 @@ import type { CalloutBlockObjectResponse } from "@notionhq/client/build/src/api-
 import { el, section, row, column } from "../html"
 import { Color, ColorMap, CalloutBackgroundColorMap } from "../constants"
 import { renderRichTexts } from "../richtext"
+import { blockTextColor } from "../utils"
 import { renderIconImg } from "./icon-img"
 import type { RenderContext } from "../types/internal"
 import type { StyleProps } from "../types/style"
@@ -35,7 +36,7 @@ export function renderCallout(
   renderChildren: (blockId: string, ctx: RenderContext, opts?: { firstNestedList?: boolean; firstNoMarginTop?: boolean }) => string,
 ): string {
   const calloutColor = block.callout.color as Color
-  const textColor = calloutColor.includes("background") ? Color.Default : calloutColor
+  const textColor = blockTextColor(calloutColor)
 
   let childrenHtml = ""
   if (block.has_children && ctx.extraData[block.id]) {

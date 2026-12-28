@@ -1,44 +1,21 @@
 import type { FileBlockObjectResponse } from "@notionhq/client/build/src/api-endpoints"
 import { el, section, row, column, a, img, text } from "../html"
-import { TEXT_STYLES, DEFAULT_ASSET_BASE_URL } from "../constants"
+import { TEXT_STYLES } from "../constants"
+import { renderCaption } from "./caption"
+import { notionBlockUrl } from "./link-card"
+import type { RenderContext } from "../types/internal"
 
 export function renderFile(
   block: FileBlockObjectResponse,
-  assetBaseUrl?: string,
+  ctx: RenderContext,
 ): string {
-  const baseUrl = assetBaseUrl ?? DEFAULT_ASSET_BASE_URL
-  const fileDownloadURL =
-    block.file.type === "external" ? block.file.external?.url : block.file.file?.url
+  const sourceUrl = block.file.type === "external" ? block.file.external?.url : block.file.file?.url
   // Empty placeholder (nothing selected in Notion) or a type without a URL
-  if (!fileDownloadURL) return ""
+  if (!sourceUrl) return ""
+  // Uploaded files link to the block on Notion because their URLs expire after an hour
+  const href = block.file.type === "external" ? sourceUrl : notionBlockUrl(ctx, block.id)
 
-  const expiryInfo =
-    block.file.type === "file"
-      ? el(
-          "p",
-          {
-            style: {
-              ...TEXT_STYLES.DEFAULT,
-              fontSize: "0.75em",
-              color: "rgba(55, 53, 47, 0.6)",
-              margin: "0",
-              width: "fit-content",
-              display: "inline-block",
-              paddingBottom: "0.25em",
-              verticalAlign: "text-top",
-              marginLeft: "0.25em",
-            },
-          },
-          text(
-            (() => {
-              const date = new Date(block.file.file.expiry_time)
-              return `Expires ${date.toLocaleString("en-US")}`
-            })(),
-          ),
-        )
-      : ""
-
-  return section(
+  const line = section(
     {
       style: {
         margin: "1px 0",
@@ -60,7 +37,7 @@ export function renderFile(
           width: 20,
           height: 20,
           style: { width: "1.2375em", height: "1.2375em" },
-          src: `${baseUrl}/images/file_black.png`,
+          src: `${ctx.assetBaseUrl}/images/file_black.png`,
         }),
       ),
       column(
@@ -69,7 +46,7 @@ export function renderFile(
         },
         a(
           {
-            href: fileDownloadURL,
+            href,
             style: { color: "inherit", display: "inline-block" },
           },
           el(
@@ -91,8 +68,8 @@ export function renderFile(
             text(block.file.name),
           ),
         ),
-        expiryInfo,
       ),
     ),
   )
+  return line + renderCaption(block.file.caption)
 }

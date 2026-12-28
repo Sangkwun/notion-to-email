@@ -1,34 +1,23 @@
 import type { BookmarkBlockObjectResponse } from "@notionhq/client/build/src/api-endpoints"
 import { el, section, row, column, a, img, text } from "../html"
 import { ColorMap } from "../constants"
+import { resolveUrl } from "../utils"
 import { renderCaption } from "./caption"
 import type { RenderContext, BookmarkExtraInfo } from "../types/internal"
-
-function renderFavicon(favicon: string, origin: string): string {
-  let src = favicon
-  if (favicon.startsWith("//")) {
-    src = "https:" + favicon
-  } else if (!favicon.startsWith("http")) {
-    src = origin + (favicon.startsWith("/") ? "" : "/") + favicon
-  }
-  return img({
-    width: 16,
-    height: 16,
-    style: { width: "1em", height: "1em" },
-    src,
-  })
-}
 
 export function renderBookmark(
   block: BookmarkBlockObjectResponse,
   ctx: RenderContext,
 ): string {
-  const extraInfo = ctx.extraData[block.id] as BookmarkExtraInfo | undefined
-  const ogObject = extraInfo?.info
-  const origin =
-    ogObject && ogObject.requestUrl
-      ? new URL(ogObject.requestUrl).origin
-      : ""
+  const href = block.bookmark.url
+  // Empty placeholder (no address given in Notion)
+  if (!href) return ""
+  const ogObject = (ctx.extraData[block.id] as BookmarkExtraInfo | undefined)?.info
+  // Pre-fetched data may hold the address as the page wrote it ("/favicon.ico")
+  const base = ogObject?.requestUrl ?? href
+  const favicon = resolveUrl(ogObject?.favicon, base)
+  // Links sit inside the cells: Windows Outlook ignores an <a> wrapped around a table
+  const linkStyle = { display: "block", color: ColorMap.default, textDecoration: "none" }
   const image = ogObject?.ogImage?.find(
     (img: { url: string; type?: string }) => !img.type || img.type !== "svg",
   )
@@ -68,42 +57,26 @@ export function renderBookmark(
     text(ogObject?.ogDescription ?? ""),
   )
 
-  const faviconCell =
-    ogObject?.favicon && !ogObject.favicon.includes(".svg")
-      ? column(
-          { style: { width: "1em", height: "1em", paddingRight: "0.375em" } },
-          renderFavicon(ogObject.favicon, origin),
-        )
-      : ""
-
-  const urlCell = column(
-    { style: { width: "100%", height: "1em", margin: "0.375em" } },
-    el(
-      "p",
-      {
-        style: {
-          fontSize: "0.75em",
-          lineHeight: "1em",
-          maxHeight: "1em",
-          color: "rgb(55, 53, 47)",
-          overflow: "hidden",
-          margin: "0px",
-        },
-      },
-      text(block.bookmark.url),
-    ),
-  )
-
-  const urlRow = el(
-    "table",
+  const urlEl = el(
+    "p",
     {
-      role: "presentation",
-      cellPadding: 0,
-      cellSpacing: 0,
-      border: 0,
-      style: { width: "100%", marginTop: "0.375em" },
+      style: {
+        margin: "0.5em 0 0",
+        lineHeight: "1.125em",
+        maxHeight: "1.125em",
+        color: "rgb(55, 53, 47)",
+        overflow: "hidden",
+      },
     },
-    el("tbody", {}, el("tr", {}, faviconCell, urlCell)),
+    favicon && !favicon.includes(".svg")
+      ? img({
+          width: 16,
+          height: 16,
+          style: { width: "1em", height: "1em", verticalAlign: "middle", marginRight: "0.375em" },
+          src: favicon,
+        })
+      : null,
+    el("span", { style: { fontSize: "0.75em", verticalAlign: "middle" } }, text(href)),
   )
 
   const textColumn = column(
@@ -115,47 +88,46 @@ export function renderBookmark(
         verticalAlign: "top",
       },
     },
-    titleEl,
-    descEl,
-    urlRow,
+    a({ href, style: linkStyle }, titleEl, descEl, urlEl),
   )
 
   const imageColumn = image
     ? column(
         { style: { width: "40%" } },
-        img({
-          style: {
-            width: "100%",
-            height: "6.625em",
-            objectFit: "cover",
-            objectPosition: "center",
-            borderRadius: "0 0.625em 0.625em 0",
-          },
-          src: image.url,
-        }),
+        a(
+          { href, style: linkStyle },
+          img({
+            // For Outlook on Windows, which has no CSS size: 40% of the 600px email, and 6.625em
+            width: 240,
+            height: 106,
+            style: {
+              display: "block",
+              width: "100%",
+              height: "6.625em",
+              objectFit: "cover",
+              objectPosition: "center",
+              borderRadius: "0 0.625em 0.625em 0",
+            },
+            src: resolveUrl(image.url, base) ?? image.url,
+          }),
+        ),
       )
     : ""
 
   return el(
     "div",
     { style: { margin: "0.25em 0" } },
-    a(
+    section(
       {
-        href: block.bookmark.url,
-        style: { width: "100%", color: ColorMap.default },
-      },
-      section(
-        {
-          style: {
-            border: "1px solid rgba(55, 53, 47, 0.16)",
-            borderRadius: "0.625em",
-            overflow: "hidden",
-            width: "100%",
-            maxHeight: "6.625em",
-          },
+        style: {
+          border: "1px solid rgba(55, 53, 47, 0.16)",
+          borderRadius: "0.625em",
+          overflow: "hidden",
+          width: "100%",
+          maxHeight: "6.625em",
         },
-        row({}, textColumn, imageColumn),
-      ),
+      },
+      row({}, textColumn, imageColumn),
     ),
     renderCaption(block.bookmark.caption),
   )

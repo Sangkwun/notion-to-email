@@ -7,7 +7,7 @@ import { FONT_FAMILY, DEFAULT_COLOR, ColorMap } from "../constants"
 import { renderCoverWithIcon } from "./cover"
 import { renderPageTitle } from "./title"
 import { renderChildrenResults } from "../blocks/children"
-import { getTitleFromPage } from "../utils"
+import { getTitleFromPage, pageUrl } from "../utils"
 import { pageLang, preheaderText } from "./meta"
 import type { RenderContext } from "../types/internal"
 import type { RenderOptions } from "../types/index"
@@ -34,7 +34,7 @@ export function renderPage(
   const notionButtonHtml = showNotionButton
     ? a(
         {
-          href: page.url,
+          href: pageUrl(page),
           style: {
             fontSize: "16px",
             color: "#1F6017",
