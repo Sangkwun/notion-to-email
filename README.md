@@ -139,7 +139,7 @@ const html = renderNotionEmail(page, children, extraData, options)
 | Heading 1–4 | ✅ |
 | Bulleted / Numbered List | ✅ |
 | To-Do | ✅ |
-| Toggle | ✅ |
+| Toggle / Toggle heading | ✅ shown open, an email can't fold |
 | Quote | ✅ |
 | Callout | ✅ |
 | Divider | ✅ |

@@ -5,9 +5,11 @@ import type {
   RichTextItemResponse,
 } from "@notionhq/client/build/src/api-endpoints"
 import type { Heading4BlockObjectResponse } from "../types/heading4"
-import { el, section, row, column, a, img } from "../html"
-import { Color, isBackgroundColor, ColorMap, CalloutBackgroundColorMap, TEXT_STYLES, DEFAULT_ASSET_BASE_URL, FONT_FAMILY } from "../constants"
+import { el, section, row, column } from "../html"
+import { Color, isBackgroundColor, ColorMap, CalloutBackgroundColorMap, TEXT_STYLES, FONT_FAMILY } from "../constants"
 import { renderRichTexts } from "../richtext"
+import { renderToggleIconCell, toggleLink } from "./toggle-icon"
+import type { RenderContext } from "../types/internal"
 import type { StyleProps } from "../types/style"
 
 type HeadingType = "heading_1" | "heading_2" | "heading_3" | "heading_4"
@@ -61,9 +63,9 @@ type HeadingBlock =
 
 export function renderHeading(
   block: HeadingBlock,
-  page: { url: string; public_url: string | null },
+  ctx: RenderContext,
+  renderChildren: (blockId: string, ctx: RenderContext) => string,
   noMarginTop?: boolean,
-  assetBaseUrl?: string,
 ): string {
   let headingType: HeadingType
   let color: Color
@@ -103,35 +105,19 @@ export function renderHeading(
   }
 
   if (isToggleable) {
-    const baseUrl = assetBaseUrl ?? DEFAULT_ASSET_BASE_URL
-    const toggleLink = page.public_url || `${page.url}?pvs=4#${block.id.replaceAll("-", "")}`
-    return section(
+    // Empty when the toggle is, when its contents weren't fetched, or when none of its blocks draws anything
+    const contents = block.has_children ? renderChildren(block.id, ctx) : ""
+    const title = section(
       { style: containerStyle },
       row(
         {},
-        column(
-          {
-            style: {
-              verticalAlign: "top",
-              width: "1.25em",
-              height: "1.5em",
-              textAlign: "center",
-              padding: "0.1875em 0.125em",
-            },
-          },
-          a(
-            { href: toggleLink, style: { textDecoration: "none", color: ColorMap.default } },
-            img({
-              width: 11,
-              height: 11,
-              style: { padding: "0.5em 0.375em", width: "0.6875em", height: "0.6875em" },
-              src: `${baseUrl}/images/triangle.png`,
-            }),
-          ),
-        ),
+        renderToggleIconCell(toggleLink(block.id, ctx.page), contents !== "", ctx.assetBaseUrl),
         column({ style: { width: "100%" } }, headingContent),
       ),
     )
+    if (!contents) return title
+    // Apart from the title's table: its line height is the heading's
+    return title + section({}, row({}, column({ style: { paddingLeft: "1.625em" } }, contents)))
   }
 
   return el("div", { style: containerStyle }, headingContent)

@@ -29,7 +29,7 @@ import { renderCode } from "./code"
 import { renderEquationBlock } from "./equation"
 import { renderTableOfContents } from "./table-of-contents"
 import { renderNotSupported, NotSupportedType } from "./not-supported"
-import type { RenderContext, PageChildrenExtraInfo } from "../types/internal"
+import type { RenderContext } from "../types/internal"
 
 /** Render children of a block (used for blocks with has_children) */
 function renderBlockChildren(
@@ -37,8 +37,8 @@ function renderBlockChildren(
   ctx: RenderContext,
   opts?: { firstNestedList?: boolean; firstNoMarginTop?: boolean },
 ): string {
-  const childrenInfo = ctx.extraData[blockId] as PageChildrenExtraInfo | undefined
-  if (!childrenInfo) return ""
+  const childrenInfo = ctx.extraData[blockId]
+  if (childrenInfo?.type !== "page_children") return ""
   return renderChildrenResults(childrenInfo.info.results, ctx, opts?.firstNoMarginTop, opts?.firstNestedList)
 }
 
@@ -76,13 +76,13 @@ export function renderChildrenResults(
       block.type === "heading_3"
     ) {
       parts.push(
-        renderHeading(block, ctx.page, index === 0 && firstNoMarginTop, ctx.assetBaseUrl),
+        renderHeading(block, ctx, renderBlockChildren, index === 0 && firstNoMarginTop),
       )
     } else {
       const h4 = asHeading4Block(block)
       if (h4) {
         parts.push(
-          renderHeading(h4, ctx.page, index === 0 && firstNoMarginTop, ctx.assetBaseUrl),
+          renderHeading(h4, ctx, renderBlockChildren, index === 0 && firstNoMarginTop),
         )
       } else if (block.type === "bulleted_list_item") {
         parts.push(

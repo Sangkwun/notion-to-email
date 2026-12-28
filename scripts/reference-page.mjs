@@ -32,8 +32,8 @@ export const EXPECTED_LINES = [
   ["WATCH heading 2", 2],
   ["WATCH heading 3", 2],
   ["WATCH heading 4", 2],
-  // A toggle heading links to Notion instead of drawing its content, on purpose
   ["WATCH toggle heading", 2],
+  ["WATCH toggle heading child"],
   ["WATCH paragraph bold italic code colored link e^{i\\pi}+1=0"],
   ["WATCH mention-page " + TITLE],
   ["WATCH mention-child-page " + CHILD_PAGE],

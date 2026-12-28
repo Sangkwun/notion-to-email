@@ -56,7 +56,7 @@ export const list = (results: object[]) =>
     block: {},
   }) as unknown as ListBlockChildrenResponse
 
-const children = (results: object[]) => ({ type: "page_children", info: list(results) })
+export const children = (results: object[]) => ({ type: "page_children", info: list(results) })
 
 const S3 = "https://prod-files-secure.s3.us-west-2.amazonaws.com/9a1b2c3d-space/0f4e5d6c-file"
 const S3_QUERY = "?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=3600"
